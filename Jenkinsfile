@@ -40,7 +40,7 @@ timeout(time: 15, unit: 'MINUTES') {
               }
             }
 
-            if (BRANCH_NAME == "main" || BRANCH_NAME == "master" || BRANCH_NAME.startsWith("releases/")) {
+            if (knimetools.isBaseBranch(BRANCH_NAME)) {
               if (currentBuild.result != 'UNSTABLE' || params.FORCE_DEPLOYMENT) {
                 dir(knimetools.jenkinsfileDir()) {
                   version = readFile('VERSION').trim() + changelistSuffix()
@@ -50,7 +50,7 @@ timeout(time: 15, unit: 'MINUTES') {
                   env.lastStage = env.STAGE_NAME
                   dockerTools.push(IMAGE, "latest,${dockerFriendlyVersion}")
 
-                  if (env.BRANCH_NAME ==~ /^(?:master|main|releases\/.+|fix\/.+)$/) {
+                  if (knimetools.isBaseBranch(env.BRANCH_NAME) || env.BRANCH_NAME.startsWith("fix/")) {
                       dockerTools.pushToHarborHub(IMAGE, dockerFriendlyVersion)
                   }
                 }
